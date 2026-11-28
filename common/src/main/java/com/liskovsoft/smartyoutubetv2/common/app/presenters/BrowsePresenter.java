@@ -461,7 +461,12 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                 .getFormatInfoObserve(videoId, item.clickTrackingParams)
                 .subscribe(formatInfo -> {
                     // FormatInfoWrapper keeps the result cached for the playback request.
-                }, error -> Log.d(TAG, "Video format preloading failed: " + error.getMessage()));
+                }, error -> {
+                    if (videoId.equals(mPreloadingVideoId)) {
+                        mPreloadingVideoId = null;
+                    }
+                    Log.d(TAG, "Video format preloading failed: " + error.getMessage());
+                });
     }
 
     @Override
