@@ -9,6 +9,7 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.graphics.PixelFormat;
+import androidx.core.content.ContextCompat;
 
 public final class OutlinedSettingsIcon extends Drawable {
     private final Bitmap mGlyph;
@@ -27,7 +28,7 @@ public final class OutlinedSettingsIcon extends Drawable {
     public static Drawable fromResource(Context context, int resourceId) {
         Bitmap source = BitmapFactory.decodeResource(context.getResources(), resourceId);
         if (source == null) {
-            return context.getDrawable(resourceId);
+            return ContextCompat.getDrawable(context, resourceId);
         }
 
         int width = source.getWidth();
