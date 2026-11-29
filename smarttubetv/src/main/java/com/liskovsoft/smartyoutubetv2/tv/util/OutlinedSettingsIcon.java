@@ -36,12 +36,20 @@ public final class OutlinedSettingsIcon extends Drawable {
         int[] pixels = new int[width * height];
         source.getPixels(pixels, 0, width, 0, 0, width, height);
 
+        boolean hasTransparency = false;
+        for (int pixel : pixels) {
+            if (Color.alpha(pixel) < 255) {
+                hasTransparency = true;
+                break;
+            }
+        }
+
         for (int i = 0; i < pixels.length; i++) {
             int color = pixels[i];
             int alpha = Color.alpha(color);
             int luminance = (Color.red(color) * 299 + Color.green(color) * 587 +
                     Color.blue(color) * 114) / 1000;
-            int glyphAlpha = alpha * (255 - luminance) / 255;
+            int glyphAlpha = hasTransparency ? alpha : alpha * (255 - luminance) / 255;
             pixels[i] = Color.argb(glyphAlpha, 255, 255, 255);
         }
 
