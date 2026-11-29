@@ -5,6 +5,7 @@
         android:id="@+id/layout_preview_card"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:background="@drawable/card_frame_rounded"
         android:clipToOutline="true"
         lb:layout_viewType="main" />
     <androidx.leanback.widget.NonOverlappingFrameLayout
