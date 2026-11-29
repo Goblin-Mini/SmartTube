@@ -258,10 +258,19 @@ public class VideoLoaderController extends BasePlayerController {
         ServiceManager service = YouTubeServiceManager.instance();
         service.allowRestrictedVideos(!getGeneralData().isChildModeEnabled());
         MediaItemService mediaItemManager = service.getMediaItemService();
-        mFormatInfoAction = mediaItemManager.getFormatInfoObserve(video.videoId)
-                .subscribe(this::processFormatInfo,
+        final long formatRequestStartedAt = android.os.SystemClock.elapsedRealtime();
+        Log.d(TAG, "Playback startup: requesting format info for " + video.videoId);
+        mFormatInfoAction = mediaItemManager.getFormatInfoObserve(video.videoId, video.clickTrackingParams)
+                .subscribe(formatInfo -> {
+                               Log.d(TAG, "Playback startup: format info received for " + video.videoId +
+                                       " in " + (android.os.SystemClock.elapsedRealtime() - formatRequestStartedAt) + " ms");
+                               processFormatInfo(formatInfo);
+                           },
                            error -> {
                                getPlayer().showProgressBar(false);
+                               Log.e(TAG, "Playback startup: format info failed for " + video.videoId +
+                                       " after " + (android.os.SystemClock.elapsedRealtime() - formatRequestStartedAt) +
+                                       " ms: " + error.getMessage());
                                mErrorFixerController.runFormatErrorAction(error);
                            });
     }

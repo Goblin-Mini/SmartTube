@@ -44,6 +44,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -77,6 +78,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     private long mLastUpdateTimeMs = -1;
     private int mBootSectionIndex;
     private int mBootstrapSectionId = -1;
+    private Disposable mPreloadFormatInfoAction;
+    private String mPreloadingVideoId;
 
     private BrowsePresenter(Context context) {
         super(context);
@@ -409,6 +412,9 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     public void onViewDestroyed() {
         super.onViewDestroyed();
         disposeActions();
+        RxHelper.disposeActions(mPreloadFormatInfoAction);
+        mPreloadFormatInfoAction = null;
+        mPreloadingVideoId = null;
         saveSelectedItems();
     }
 
@@ -427,6 +433,40 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         }
 
         mCurrentVideo = item;
+        preloadVideoFormatInfo(item);
+    }
+
+    /**
+     * Fetch playback format data while a card is focused. This request only reads
+     * player data; it does not start playback or update watch history.
+     */
+    private void preloadVideoFormatInfo(Video item) {
+        String videoId = item != null ? item.videoId : null;
+
+        if (videoId == null) {
+            RxHelper.disposeActions(mPreloadFormatInfoAction);
+            mPreloadFormatInfoAction = null;
+            mPreloadingVideoId = null;
+            return;
+        }
+
+        if (videoId.equals(mPreloadingVideoId)) {
+            return;
+        }
+
+        RxHelper.disposeActions(mPreloadFormatInfoAction);
+        mPreloadingVideoId = videoId;
+
+        mPreloadFormatInfoAction = YouTubeServiceManager.instance().getMediaItemService()
+                .getFormatInfoObserve(videoId, item.clickTrackingParams)
+                .subscribe(formatInfo -> {
+                    // FormatInfoWrapper keeps the result cached for the playback request.
+                }, error -> {
+                    if (videoId.equals(mPreloadingVideoId)) {
+                        mPreloadingVideoId = null;
+                    }
+                    Log.d(TAG, "Video format preloading failed: " + error.getMessage());
+                });
     }
 
     @Override

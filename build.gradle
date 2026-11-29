@@ -13,6 +13,8 @@ buildscript {
 
     repositories {
         google()
+        // Google-hosted Maven Central mirror avoids HTTP 429 throttling in CI
+        maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
         mavenCentral()
         // IntelliJ 'Read timed out' (error 403)
         // https://stackoverflow.com/questions/74258160/is-jcenter-down-permanently-31-oct
@@ -30,6 +32,8 @@ buildscript {
 allprojects {
     repositories {
         google()
+        // Google-hosted Maven Central mirror avoids HTTP 429 throttling in CI
+        maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
         mavenCentral()
         maven { url 'https://jitpack.io' }
         //flatDir { dirs 'libs' } // include duktape-my to all subprojects
