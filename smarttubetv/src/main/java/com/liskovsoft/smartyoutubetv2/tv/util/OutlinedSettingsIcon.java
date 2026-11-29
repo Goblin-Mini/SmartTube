@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.graphics.PixelFormat;
@@ -16,6 +17,7 @@ public final class OutlinedSettingsIcon extends Drawable {
     private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint mRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF mBounds = new RectF();
+    private final Path mClipPath = new Path();
 
     private OutlinedSettingsIcon(Bitmap glyph) {
         mGlyph = glyph;
@@ -76,7 +78,15 @@ public final class OutlinedSettingsIcon extends Drawable {
         float glyphSize = size * 0.62f;
         RectF glyphBounds = new RectF(centerX - glyphSize / 2f, centerY - glyphSize / 2f,
                 centerX + glyphSize / 2f, centerY + glyphSize / 2f);
+        // Some source icons contain a square badge. Clip the complete glyph bitmap
+        // to the inner circle so its corners cannot protrude beyond the round frame.
+        float clipRadius = Math.max(0f, radius - mRingPaint.getStrokeWidth() / 2f);
+        mClipPath.reset();
+        mClipPath.addCircle(centerX, centerY, clipRadius, Path.Direction.CW);
+        int saveCount = canvas.save();
+        canvas.clipPath(mClipPath);
         canvas.drawBitmap(mGlyph, null, glyphBounds, mPaint);
+        canvas.restoreToCount(saveCount);
         canvas.drawCircle(centerX, centerY, radius, mRingPaint);
     }
 
