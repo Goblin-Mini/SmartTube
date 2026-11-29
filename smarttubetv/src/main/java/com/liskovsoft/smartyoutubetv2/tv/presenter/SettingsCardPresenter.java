@@ -2,7 +2,6 @@ package com.liskovsoft.smartyoutubetv2.tv.presenter;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
-import android.os.Build.VERSION;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,6 +13,7 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsItem;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.util.OutlinedSettingsIcon;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 public class SettingsCardPresenter extends Presenter {
@@ -38,9 +38,6 @@ public class SettingsCardPresenter extends Presenter {
         @SuppressLint("InflateParams")
         View container = LayoutInflater.from(context).inflate(R.layout.settings_card, null);
         container.setBackgroundColor(mDefaultBackgroundColor);
-        //if (VERSION.SDK_INT >= 23 && MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)) {
-        //    container.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));
-        //}
 
         TextView textView = container.findViewById(R.id.settings_title);
         textView.setBackgroundColor(mDefaultBackgroundColor);
@@ -51,7 +48,7 @@ public class SettingsCardPresenter extends Presenter {
         container.setOnFocusChangeListener((v, hasFocus) -> {
             int backgroundColor = hasFocus ? mSelectedBackgroundColor : mDefaultBackgroundColor;
             int textColor = hasFocus ? mSelectedTextColor : mDefaultTextColor;
-            
+
             textView.setBackgroundColor(backgroundColor);
             textView.setTextColor(textColor);
 
@@ -70,19 +67,23 @@ public class SettingsCardPresenter extends Presenter {
         SettingsItem settingsItem = (SettingsItem) item;
 
         TextView textView = viewHolder.view.findViewById(R.id.settings_title);
-
         textView.setText(settingsItem.title);
 
+        ImageView imageView = viewHolder.view.findViewById(R.id.settings_image);
         if (settingsItem.imageResId > 0) {
             Context context = viewHolder.view.getContext();
-            ImageView imageView = viewHolder.view.findViewById(R.id.settings_image);
-            imageView.setImageDrawable(ContextCompat.getDrawable(context, settingsItem.imageResId));
+            imageView.setImageDrawable(OutlinedSettingsIcon.fromResource(context, settingsItem.imageResId));
             imageView.setVisibility(View.VISIBLE);
+        } else {
+            imageView.setImageDrawable(null);
+            imageView.setVisibility(View.INVISIBLE);
         }
     }
 
     @Override
     public void onUnbindViewHolder(ViewHolder viewHolder) {
+        ImageView imageView = viewHolder.view.findViewById(R.id.settings_image);
+        imageView.setImageDrawable(null);
     }
 
     protected boolean isCardTextAutoScrollEnabled(Context context) {
