@@ -5,6 +5,7 @@
         android:id="@+id/main_image_wrapper"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:background="@drawable/card_frame_rounded"
         android:clipToOutline="true"
         app:layout_viewType="main"/>
     <androidx.leanback.widget.NonOverlappingRelativeLayout
